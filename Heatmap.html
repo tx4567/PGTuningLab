@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PGTuningLab | Workload comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#162e42;font:14px/1.45 system-ui}header{background:#122e42;color:white;padding:16px 4%;display:flex;justify-content:space-between}header b{font-size:18px}header span{color:#97e0ca}main{max-width:1350px;margin:auto;padding:20px}h1,h2,p{margin:0 0 9px}h2{font-size:17px}small{color:#4c6577}article{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;margin-top:17px}section,aside{background:white;border:1px solid #d7e1e6;padding:15px;border-radius:13px}aside{align-self:start}label{display:block;margin:12px 0}input[type=number]{width:70px;padding:5px;border:1px solid #b2c6cf;border-radius:5px;font:inherit}input[type=range]{width:100%;accent-color:#087764}button{cursor:pointer;background:white;color:#164b53;font:inherit;font-weight:600;border:1px solid #b3c9d0;border-radius:6px;padding:6px 9px}button:hover{background:#e3f3ef}.line{display:flex;justify-content:space-between;align-items:center;gap:7px}.line b{font-size:13px}.scroll{overflow:auto}table{width:100%;min-width:680px;border-spacing:4px;font-variant-numeric:tabular-nums}td,th{text-align:center;padding:6px 4px;border-radius:4px}th{font-size:12px;color:#476071}thead tr:first-child th{background:#edf2f5;color:#173549;font-size:14px}td:first-child{text-align:left;padding:0}td button{text-align:left;width:100%;border:0;font-size:13px}tr.sel button{background:#143a51;color:white}.key{display:inline-block;padding:3px 7px;border-radius:4px;margin:2px;font-size:12px}.box{background:#f1f6f7;border-radius:9px;padding:12px;margin-top:12px}.edit{display:flex;flex-wrap:wrap;gap:12px}.edit label{margin:0;font-size:12px}.edit input{display:block;margin-top:3px}hr{border:0;border-top:1px solid #dae4ea;margin:15px 0}summary{cursor:pointer}#info{margin-top:9px}output{color:#075d55;font-weight:700}@media(max-width:990px){article{display:flex;flex-direction:column}aside,section{width:100%}main{padding:9px}}
+</style>
+<header><b>PGTuningLab</b><span>0.3 · Offline scenario</span></header>
+<main><h1>Workload comparison</h1><p>Compare two configurations under identical loads. The starting values are examples. No live server is connected.</p>
+<article><aside><h2>Proposed settings</h2><small>Move a slider to update all 12 rows.</small><div id="sliders"></div>
+<div class="line"><button id="undo">Match current</button><button id="demo">Reset demo</button></div><hr>
+<details><summary>Edit current configuration</summary><div id="base"></div></details>
+<hr><small>Fixed host assumptions<br>128 GiB RAM · 16 GiB reserve<br>16 background worker slots, 3 used by other tasks and 6 by parallel workers. Both configurations use these same counts.</small></aside>
+<section><div class="line"><h2>Resource demand</h2><small>Δ in percentage points</small></div>
+<div id="legend"></div>
+<div class="scroll"><table><thead><tr><th>Scenario</th><th colspan="3">Memory budget used</th><th colspan="3">Worker shortfall</th></tr><tr><th>Select a workload</th><th>Current</th><th>Proposed</th><th>Δ</th><th>Current</th><th>Proposed</th><th>Δ</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>Darker cells indicate more memory demand or a larger share of requested workers unavailable. A dash means no workers requested. Each row runs separately.</small>
+<div class="box"><h2 id="selection"></h2><div id="assumptions" class="edit"></div><p id="info" aria-live="polite"></p><small>Edits apply to both columns. Processes include participating workers. All edits end when you reload.</small></div>
+<details><summary>How the model works</summary><p>Memory demand adds shared buffers to the modeled cost of simultaneous sorts and private hashes across all active processes. Each hash uses work memory times the multiplier. The denominator is 112 GiB after reserve. The stress model assumes full budgets and excludes shared parallel hashes.</p><p>One Gather can use at most the smallest of its request, its per-Gather cap, unused parallel slots and seven remaining background slots. The shortfall is the fraction unavailable. Process counts stay fixed to isolate the two effects. These values do not predict response time or measure performance.</p></details>
+</section></article></main>
+<script>
+const $=id=>document.getElementById(id), specs=[['work_mem','MiB',4,256,4],['hash_mem_multiplier','×',1,8,.5],['shared_buffers','GiB',4,96,4],['max_parallel_workers_per_gather','',0,16,1],['max_parallel_workers','',6,32,1]];
+const data=[['High transaction',220,0,0,0],['OLTP',160,1,0,0],['OLAP',48,2,3,8],['Data warehouse',56,2,2,6],['Bulk ingestion / ETL',40,2,1,4],['Read intensive',120,1,0,0],['Write intensive',72,0,0,0],['High concurrency',320,1,1,2],['Time series',64,1,1,2],['HTAP',96,2,2,4],['Search intensive',90,2,0,2],['Mixed / general purpose',112,1,1,3]];
+let A=[32,2,32,4,8],B=[128,2,32,8,8],selected=9;
+function metrics([mem,mul,buf,cap,pool],[name,n,s,h,w]){
+ const used=buf+n*mem*(s+h*mul)/1024,slots=Math.min(w,cap,pool-6,7);
+ return [used/112*100,w?100*(w-slots)/w:null,used,slots]}
+const colors=['#e5f2f0','#a2dacf','#f3d38f','#da753c','#8d3037'],names=['0–24%','25–49%','50–74%','75–99%','100%+'];
+function style(i){return 'background:'+colors[i]+';color:'+(i===4?'white':'#12283a')}
+$('legend').innerHTML=names.map((name,i)=>'<span class="key" style="'+style(i)+'">'+name+'</span>').join('');
+function cell(v){if(v===null)return '<td>—</td>';return '<td style="'+style(Math.min(4,Math.floor(Number(v.toFixed(1))/25)))+'">'+v.toFixed(1)+'%</td>'}
+function diff(x,y){let v=y-x;return '<td style="color:'+(v>0?'#9a3a24':v<0?'#096b59':'#607383')+'">'+(x===null?'—':(v>0?'+':'')+v.toFixed(1))+'</td>'}
+function draw(){
+ $('rows').innerHTML=data.map((d,i)=>{let a=metrics(A,d),b=metrics(B,d);return '<tr class="'+(selected===i?'sel':'')+'"><td><button onclick="pick('+i+')">'+d[0]+'</button></td>'+[0,1].map(j=>cell(a[j])+cell(b[j])+diff(a[j],b[j])).join('')+'</tr>'}).join('');
+ let d=data[selected],a=metrics(A,d),b=metrics(B,d);
+ $('info').textContent='Modeled demand: '+a[2].toFixed(2)+' → '+b[2].toFixed(2)+' GiB of 112 GiB. '+(b[2]>112?'Proposed demand exceeds the budget. ':'')+(d[4]?'Workers available for this request: '+a[3]+' → '+b[3]+' of '+d[4]+'. '+(B[4]-6<Math.min(B[3],d[4],7)?'The shared parallel pool limits this request.':''):'No parallel worker request in this example.')}
+function pick(i){selected=i;$('selection').textContent=data[i][0]+' · workload assumptions';$('assumptions').innerHTML=['Processes','Sorts / process','Hashes / process','Workers requested'].map((k,j)=>'<label>'+k+'<input type="number" min="'+(j?0:1)+'" max="'+[1000,10,10,32][j]+'" value="'+data[i][j+1]+'" onchange="edit(this,'+j+')"></label>').join('');draw()}
+function edit(e,j){let d=data[selected];if(e.value!==''&&e.validity.valid)d[j+1]=+e.value;else e.value=d[j+1];draw()}
+function build(){for(let [id,values] of [['sliders',B],['base',A]]){
+ $(id).innerHTML=specs.map(([k,u,min,max,step],i)=>'<label><b>'+k+'</b><div class="line"><small>'+(id==='base'?'Current':'Current '+A[i])+'</small><output>'+values[i]+' '+u+'</output></div><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+values[i]+'"></label>').join('');
+ $(id).querySelectorAll('input').forEach((e,i)=>e.oninput=()=>{values[i]=+e.value;e.parentNode.querySelector('output').textContent=e.value+' '+specs[i][1];if(id==='base')$('sliders').querySelectorAll('small')[i].textContent='Current '+e.value;draw()})}draw()}
+$('undo').onclick=()=>{B=A.slice();build()};$('demo').onclick=()=>location.reload();build();pick(selected)
+</script></html>
