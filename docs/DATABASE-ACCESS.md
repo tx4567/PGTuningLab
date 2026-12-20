@@ -20,7 +20,7 @@ REVOKE ALL ON DATABASE "PGTuningLab" FROM PUBLIC;
 GRANT CONNECT, CREATE ON DATABASE "PGTuningLab" TO pgtl_runner;
 ```
 
-Set the password through the DBA's secure credential workflow, for example `\password pgtl_runner` in psql. Allow the workstation to reach the PostgreSQL port and authorize the specific database, login and client address in the server's authentication rules. Prefer verified TLS and SCRAM. Use a direct connection to the same writable server for every session. Allow the main connection, one builder and one connection per client (up to ten connections at eight clients), with room for cleanup and administration.
+Set the password through the DBA's secure credential workflow, for example `\password pgtl_runner` in psql. Allow the workstation to reach the PostgreSQL port and authorize the specific database, login and client address in the server's authentication rules. Prefer verified TLS and SCRAM. Use a direct connection to the same writable server for every session. Allow the main connection, one builder, one connection per client and a read-only statistics connection. At eight clients that is eleven connections. Optional extension sampling can use one more. Leave room for cleanup and administration.
 
 ## Check before running
 
@@ -61,6 +61,14 @@ ORDER BY nspname;
 ```
 
 A matching name alone never establishes that a schema is abandoned. Verify the owner, run, contained objects, dependencies and absence of active clients. Have the owner or DBA remove only verified test objects with qualified names and `RESTRICT`, then recheck. Avoid wildcard cleanup and `CASCADE`. Teardown leaves the dedicated database and login available for later tests. It cannot undo WAL or resource usage.
+
+## Server Performance during a test
+
+Standard and scalability tests automatically record cluster statistics. The sampler opens a separate read-only connection to the same endpoint, database and role. It reads `pg_stat_database`, `pg_stat_wal`, `pg_stat_activity` and `pg_locks`. On a standard installation no additional grant is required to run tests. Restricted visibility can hide activity across roles. For a trusted observer, the DBA can consider `pg_read_all_stats`, which exposes much more than these counters. Leave the test login unprivileged if that visibility is unnecessary.
+
+**Include host counters** is optional. For a remote Windows server the signed-in Windows account needs CIM access over DCOM to the PostgreSQL process, operating system, formatted processor and physical disk performance classes. Only enable this for trusted hosts. For remote Linux, the connected database needs the optional `system_stats` extension, schema usage and permission to execute `pg_sys_cpu_usage_info()`, `pg_sys_memory_info()` and `pg_sys_io_analysis_info()` for their respective counters. No server agent or extension is installed by the desktop. Missing OS access or incompatible counters leave gaps.
+
+Use **View recorded server metrics** after the run. The ten latest timelines are held in memory for this connection. Export the timeline CSV before disconnecting. It includes workload details, phase timestamps and machine activity. Keep the export private.
 
 ## Optional features and administrator access
 
