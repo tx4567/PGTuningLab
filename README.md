@@ -32,6 +32,14 @@ The desktop build reads a connected PostgreSQL instance and lets you explore a p
 
 **Availability.** This repository includes the two offline demos and a preview of the desktop application under development. The desktop source and executable are outside this distribution. The screenshots use a disposable lab server. Model estimates show possible pressure points. Validate changes with a repeatable test of your own workload before using them in production.
 
+## How to use the connected desktop preview
+
+Use a dedicated **PGTuningLab** database on each isolated test instance. Select it when connecting. Setup, measurement and teardown use that same database and role. To switch databases, finish cleanup, disconnect and reconnect.
+
+The test login needs database `CONNECT` and `CREATE` with normal catalog access. It owns the synthetic objects and can remove them without superuser privileges. Server changes and recovery have separate requirements. The offline demos need no database login.
+
+[Set up the database, check permissions and handle interrupted teardown](docs/DATABASE-ACCESS.md)
+
 ## What should we model next?
 
 [Describe a tuning problem](https://github.com/tx4567/PGTuningLab/issues/new) with your PostgreSQL major version, workload, the settings involved and the metric you expected to change. Use made-up values and omit server names, credentials, logs and customer data.
