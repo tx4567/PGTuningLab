@@ -1,30 +1,37 @@
 # PGTuningLab
 
-**Which PostgreSQL setting is actually limiting your workload?**
+**See how PostgreSQL settings interact before you change a server.**
 
-Imagine increasing the worker limit for a parallel query from four to eight. The server still has only two free slots in its parallel worker pool. The setting changed, but the query can still get at most two workers.
+A query can ask for eight parallel workers and get only two. A memory setting that looks modest for one sort can exceed the server budget when dozens of queries run together. PGTuningLab lets you change one assumption at a time and see which limit matters.
 
-PGTuningLab is a PostgreSQL tuning workbench in development. It aims to show how configuration choices interact and help DBAs test changes against a repeatable baseline.
+[Download both offline demos](https://github.com/tx4567/PGTuningLab/archive/refs/heads/main.zip) · [Screen tour](docs/SCREENS.md) · [Share a workload](https://github.com/tx4567/PGTuningLab/issues/new)
 
-## What we are building
+[![Offline heatmap comparing 12 PostgreSQL workloads. At 160 MiB of work_mem, HTAP reaches 108.9 percent of the example memory budget.](docs/screens/offline-heatmap.png)](docs/screens/offline-heatmap.png)
 
-- Compare current and proposed settings across 12 workload models, from short transactions to analytical queries and mixed loads.
-- Follow the relationships between settings and see which limits constrain a workload.
-- Separate a model's prediction from measurements of throughput, latency and resource use.
+## Try two experiments
 
-## Try the offline demos
+Extract the ZIP and open either HTML file in a browser. Both demos run locally with synthetic data. You can disconnect from the internet. No PostgreSQL installation, account or database credentials are needed.
 
-Download this repository as a ZIP, extract it and open either file in a browser. No installation or database access is needed. Both files use synthetic inputs and include their JavaScript source.
+### 1. When does a memory increase become a problem?
 
-- [Heatmap.html](Heatmap.html) compares twelve example workloads. Set proposed work memory to 160 MiB. The HTAP example crosses its 112 GiB memory budget.
-- [Relationships.html](Relationships.html) explains individual settings. Select Parallel worker limits and raise the per-Gather cap from four to eight. Watch the effective ceiling stay at two. Reduce busy parallel workers from six to two and the ceiling rises to six.
+Open [Heatmap.html](Heatmap.html), select **HTAP** (mixed transactions and analytics) and move proposed `work_mem` to **160 MiB**. The model goes from **50 to 122 GiB** against a **112 GiB** budget. Reduce the process count and watch the same setting behave differently. Each row represents a separate workload.
 
-The numbers are model outputs, not observed performance or recommended production settings.
+### 2. Why didn't a higher worker limit help?
 
-## Project status
+Open [Relationships.html](Relationships.html) and choose **Parallel worker limits**. Raise `max_parallel_workers_per_gather` from **4 to 8**. Six of the eight parallel slots are busy, so the ceiling stays at **2**. Reduce **Parallel workers busy** to **2** and the ceiling rises to **6**. A real query may launch fewer workers.
 
-Offline prototypes cover memory demand and parallel worker availability using synthetic examples. The planned desktop workflow opens a local browser interface on the DBA workstation. Live discovery and automated benchmark execution are planned. No production release or performance claims yet.
+[![Worker limits demo showing the per-Gather cap of eight, two parallel slots free and seven background slots free.](docs/screens/worker-limits.png)](docs/screens/worker-limits.png)
 
-## Feedback
+## Inside the desktop preview
 
-Which two settings have you seen work against each other? Share a synthetic example, the PostgreSQL major version, the result you expected and the measurement you used. Please leave out credentials, business data, server identifiers and production logs.
+The desktop build reads a connected PostgreSQL instance and lets you explore a proposal alongside live settings. In this example, changing four settings affects the twelve workloads differently. Select a cell to trace the result back to its assumptions.
+
+[![Desktop preview with four proposed settings and a comparison of memory and worker demand across twelve workloads.](docs/screens/desktop-heatmap.png)](docs/SCREENS.md)
+
+[Explore the workload and autovacuum maps →](docs/SCREENS.md)
+
+**Availability.** This repository includes the two offline demos and a preview of the desktop application under development. The desktop source and executable are outside this distribution. The screenshots use a disposable lab server. Model estimates show possible pressure points. Validate changes with a repeatable test of your own workload before using them in production.
+
+## What should we model next?
+
+[Describe a tuning problem](https://github.com/tx4567/PGTuningLab/issues/new) with your PostgreSQL major version, workload, the settings involved and the metric you expected to change. Use made-up values and omit server names, credentials, logs and customer data.
