@@ -1,5 +1,7 @@
 # PGTuningLab
 
+[Download Community 3.1 for Windows x64](https://github.com/tx4567/PGTuningLab/releases/download/v3.1/PGTuningLab-Community-3.1-win-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/tx4567/PGTuningLab/releases/tag/v3.1)
+
 **Fides Exchange Holdings Ltd.** · Support and evaluation requests · [support@fides-exchange.com](mailto:support@fides-exchange.com)
 
 **Change a PostgreSQL setting. Run the same workload. See what got faster and what it cost the server.**
@@ -8,7 +10,15 @@ PGTuningLab puts the settings, the benchmark and the execution plans side by sid
 
 [Explore the desktop screens](docs/SCREENS.md) · [Download the offline demos](https://github.com/tx4567/PGTuningLab/archive/refs/heads/main.zip) · [Database setup and permissions](docs/DATABASE-ACCESS.md)
 
-> This public repository includes two interactive offline demos and screenshots of the connected desktop preview. The desktop executable and source are outside this distribution.
+## Get started with Community 3.1
+
+Extract the Windows ZIP to a writable folder and open `PGTuningLab.exe`. Keep the console open while using the app in your browser. The .NET runtime is included. Start with a non-production PostgreSQL instance. Review the scope of any settings change and make a manual backup before applying it.
+
+**Included in Community** · Server discovery, configuration, heatmap, relationships, workload maps, scenario comparisons, autovacuum modeling, snapshots, settings import and export, backup and recovery.
+
+**Preview only** · Load Testing and Server Performance use recorded examples in Community. The measured comparisons, scalability runs, diagnostics and live recordings shown below come from the unrestricted edition. Choose **Contact** to request an evaluation.
+
+The Windows build is unsigned. Verification for 3.1 used Linux and PostgreSQL 18.7. Native Windows verification is pending. The two HTML demos also work without a database connection.
 
 ## Did increasing work_mem help?
 
@@ -39,7 +49,7 @@ The warehouse recording captured **222.31 MiB of cluster WAL** across the run. T
 
 Host CPU, RAM and physical disk throughput depend on access to host counters. Missing readings appear as unavailable. You can still compare PostgreSQL plans, buffers, temporary writes and WAL using database access alone.
 
-## Explore the desktop preview
+## Explore the desktop screens
 
 | Question | Open the screen |
 |---|---|
@@ -66,7 +76,7 @@ Open [Relationships.html](Relationships.html) and choose **Parallel worker limit
 
 [![Worker limits demo showing the per-Gather cap of eight, two parallel slots free and seven background slots free.](docs/screens/worker-limits.png)](docs/screens/worker-limits.png)
 
-## How to use the connected desktop preview
+## Database access for evaluation testing
 
 Use a dedicated **PGTuningLab** database on each isolated test instance. Select it when connecting. Setup, measurement and teardown use that same database and role. To switch databases, finish cleanup, disconnect and reconnect.
 

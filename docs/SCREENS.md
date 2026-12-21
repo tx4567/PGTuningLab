@@ -2,6 +2,10 @@
 
 # From a proposed setting to a measured result
 
+[Download Community 3.1 for Windows x64](https://github.com/tx4567/PGTuningLab/releases/download/v3.1/PGTuningLab-Community-3.1-win-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/tx4567/PGTuningLab/releases/tag/v3.1)
+
+**Community 3.1** includes the configuration and modeling tools. Load Testing and Server Performance use recorded examples. The full test runner, diagnostics, scalability and live monitoring screens below show the unrestricted edition.
+
 Start with the [benchmark](#load-testing), [execution plans](#query-resource-analysis), [server timeline](#server-performance) or [scalability results](#scalability-testing). The tour below follows a connected session. Select any image to inspect it at full size.
 
 These desktop preview images come from a disposable Linux lab running PostgreSQL 18.7. The screenshots show synthetic workloads. Host identifiers and the local backup path are masked. The initial connection form shows its default TLS selection. The disposable loopback tests used SSL disabled.
