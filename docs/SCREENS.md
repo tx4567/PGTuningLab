@@ -135,4 +135,6 @@ Review scope before confirming. Applying a session change affects that connectio
 
 Use **Back up all settings** before making changes you may want to reverse. Backups are manual. Review what the login could capture and protect the backup and its recovery keys. A settings backup does not contain your database contents.
 
+**Fides Exchange Holdings Ltd.** · Support and evaluation requests · [support@fides-exchange.com](mailto:support@fides-exchange.com)
+
 [Return to the overview](../README.md) · [Database access and recovery requirements](DATABASE-ACCESS.md)

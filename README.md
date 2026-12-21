@@ -1,5 +1,7 @@
 # PGTuningLab
 
+**Fides Exchange Holdings Ltd.** · Support and evaluation requests · [support@fides-exchange.com](mailto:support@fides-exchange.com)
+
 **Change a PostgreSQL setting. Run the same workload. See what got faster and what it cost the server.**
 
 PGTuningLab puts the settings, the benchmark and the execution plans side by side. Compare **Current** (the connected session), **Proposed** (your changes) and **Suggested** (a candidate based on workload assumptions and a memory budget). See how the result changes as the data grows.
@@ -71,6 +73,12 @@ Use a dedicated **PGTuningLab** database on each isolated test instance. Select 
 The test login needs database `CONNECT` and `CREATE` with normal catalog access. It owns the synthetic objects and can remove them without superuser privileges. Server changes and recovery have separate requirements. The offline demos need no database login.
 
 [Set up the database, check permissions and handle interrupted teardown](docs/DATABASE-ACCESS.md)
+
+## Contact
+
+For technical support, [email Fides Exchange Holdings Ltd.](mailto:support@fides-exchange.com?subject=PGTuningLab%20support) with your PostgreSQL version and a brief description of the issue. To [request an evaluation](mailto:support@fides-exchange.com?subject=PGTuningLab%20evaluation), tell us which workload you would like to test with Load Testing or Server Performance.
+
+Use GitHub issues for public feedback. Keep credentials, connection strings and private server data out of both email and issues.
 
 ## What should we model next?
 
