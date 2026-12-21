@@ -1,6 +1,6 @@
 # PGTuningLab
 
-[Download Community 3.1 for Windows x64](https://github.com/tx4567/PGTuningLab/releases/download/v3.1/PGTuningLab-Community-3.1-win-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/tx4567/PGTuningLab/releases/tag/v3.1)
+[Download Community 3.2 for Windows x64](https://github.com/tx4567/PGTuningLab/releases/download/v3.2/PGTuningLab-Community-3.2-win-x64.zip) · [Release notes and SHA-256 checksum](https://github.com/tx4567/PGTuningLab/releases/tag/v3.2)
 
 **Fides Exchange Holdings Ltd.** · Support and evaluation requests · [support@fides-exchange.com](mailto:support@fides-exchange.com)
 
@@ -10,15 +10,17 @@ PGTuningLab puts the settings, the benchmark and the execution plans side by sid
 
 [Explore the desktop screens](docs/SCREENS.md) · [Download the offline demos](https://github.com/tx4567/PGTuningLab/archive/refs/heads/main.zip) · [Database setup and permissions](docs/DATABASE-ACCESS.md)
 
-## Get started with Community 3.1
+## Get started with Community 3.2
 
 Extract the Windows ZIP to a writable folder and open `PGTuningLab.exe`. Keep the console open while using the app in your browser. The .NET runtime is included. Start with a non-production PostgreSQL instance. Review the scope of any settings change and make a manual backup before applying it.
 
+**New in 3.2** · Explore what memory and worker limits mean for each of 12 workloads. See when vacuum and analyze become eligible, how PostgreSQL 17 and 18+ differ, and which measurements can confirm a benefit. Try the sample history chart to compare events per second, commit rate, p95 and WAL per event.
+
 **Included in Community** · Server discovery, configuration, heatmap, relationships, workload maps, scenario comparisons, autovacuum modeling, snapshots, settings import and export, backup and recovery.
 
-**Preview only** · Load Testing and Server Performance use recorded examples in Community. The measured comparisons, scalability runs, diagnostics and live recordings shown below come from the unrestricted edition. Choose **Contact** to request an evaluation.
+**Preview only** · Load Testing and Server Performance use recorded and illustrative examples in Community. Comparing your own saved runs requires the full edition. The measured comparisons, scalability runs, diagnostics and live recordings shown below come from the unrestricted edition. Choose **Contact** to request an evaluation.
 
-The Windows build is unsigned. Verification for 3.1 used Linux and PostgreSQL 18.7. Native Windows verification is pending. The two HTML demos also work without a database connection.
+The Windows build is unsigned. Verification for 3.2 used Linux and PostgreSQL 18.7. Native Windows verification is pending. The two HTML demos also work without a database connection.
 
 ## Did increasing work_mem help?
 
